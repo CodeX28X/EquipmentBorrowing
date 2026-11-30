@@ -97,3 +97,6 @@ app.MapGet("/openapi/v1.json", () => Results.File(
 app.MapControllers();
 
 app.Run();
+
+// Expose the entry point to the integration test host.
+public partial class Program { }
