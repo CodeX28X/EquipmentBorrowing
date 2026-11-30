@@ -1,0 +1,54 @@
+{
+    "value":  [
+                  {
+                      "id":  1,
+                      "equipmentCode":  "EQ-001",
+                      "name":  "Camera",
+                      "description":  null,
+                      "isAvailable":  false
+                  },
+                  {
+                      "id":  2,
+                      "equipmentCode":  "EQ-002",
+                      "name":  "Laptop",
+                      "description":  null,
+                      "isAvailable":  true
+                  },
+                  {
+                      "id":  5,
+                      "equipmentCode":  "EQ-005",
+                      "name":  "Microphone",
+                      "description":  null,
+                      "isAvailable":  false
+                  },
+                  {
+                      "id":  3,
+                      "equipmentCode":  "EQ-003",
+                      "name":  "Projector",
+                      "description":  null,
+                      "isAvailable":  true
+                  },
+                  {
+                      "id":  7,
+                      "equipmentCode":  "EQ-007",
+                      "name":  "Speaker",
+                      "description":  null,
+                      "isAvailable":  true
+                  },
+                  {
+                      "id":  4,
+                      "equipmentCode":  "EQ-004",
+                      "name":  "Tablet",
+                      "description":  null,
+                      "isAvailable":  false
+                  },
+                  {
+                      "id":  6,
+                      "equipmentCode":  "EQ-006",
+                      "name":  "Tripod",
+                      "description":  null,
+                      "isAvailable":  true
+                  }
+              ],
+    "Count":  7
+}

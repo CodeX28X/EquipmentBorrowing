@@ -340,3 +340,9 @@ Most of the interface and core business abstractions can remain unchanged. Youâ€
 ---
 
 **Documentation verification:** The newest local run reported **90/90 passing tests**; test logs and PostgreSQL checks were captured in `docs/Lab4-Verification-Evidence/`. These results do not by themselves establish that every Appendix C UI screenshot, restart-persistence check, and expected-versus-observed record has been collected. The uncertain-commit network scenario has been reviewed in code but not reproduced by fault injection. Confirm remaining manual evidence and final Git branch state before submission.
+
+## Laboratory Activity 6 - Automated Verification
+
+See [Lab 6 verification documentation](docs/lab6/README.md)
+for test configuration, traceability, execution results,
+manual acceptance, defects and reproduction instructions.

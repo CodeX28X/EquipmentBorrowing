@@ -1,0 +1,13 @@
+{
+    "id":  5,
+    "studentId":  6,
+    "equipmentId":  2,
+    "borrowedDate":  "2026-11-30",
+    "expectedReturnDate":  "2026-12-02",
+    "returnedDate":  null,
+    "status":  "Active",
+    "studentNumber":  "ST-900",
+    "studentName":  "Lab6 Acceptance Student",
+    "equipmentCode":  "EQ-002",
+    "equipmentName":  "Laptop"
+}

@@ -1,0 +1,33 @@
+{
+    "value":  [
+                  {
+                      "id":  1,
+                      "studentNumber":  "ST-100",
+                      "fullName":  "Ada Cruz",
+                      "contact":  null,
+                      "isEligible":  true
+                  },
+                  {
+                      "id":  2,
+                      "studentNumber":  "ST-200",
+                      "fullName":  "Ben Diaz",
+                      "contact":  null,
+                      "isEligible":  false
+                  },
+                  {
+                      "id":  3,
+                      "studentNumber":  "ST-300",
+                      "fullName":  "Cara Lim",
+                      "contact":  null,
+                      "isEligible":  true
+                  },
+                  {
+                      "id":  4,
+                      "studentNumber":  "ST-400",
+                      "fullName":  "Dani Ong",
+                      "contact":  null,
+                      "isEligible":  true
+                  }
+              ],
+    "Count":  4
+}
