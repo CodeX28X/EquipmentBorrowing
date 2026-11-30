@@ -28,7 +28,7 @@ public sealed class EdgeCaseTests(ITestOutputHelper output) : Lab6Fixture(output
         var before=await Snapshot();
         var ex=await Assert.ThrowsAsync<PostgresException>(()=>Sql(sql));
         Assert.Equal(state,ex.SqlState);
-        output.WriteLine($"PostgreSQL rejected bypass: {ex.SqlState}; {ex.ConstraintName}");
+        Output.WriteLine($"PostgreSQL rejected bypass: {ex.SqlState}; {ex.ConstraintName}");
         Assert.Equal(before,await Snapshot());
     }
     [Fact] public async Task TC6_E01_NormalizedUniqueness()
@@ -71,7 +71,7 @@ public sealed class EdgeCaseTests(ITestOutputHelper output) : Lab6Fixture(output
         var before=await Snapshot();
         using(var req=new HttpRequestMessage(HttpMethod.Post,Root+"/students")) {
             req.Content=new StringContent("{",Encoding.UTF8,"application/json");
-            using var res=await Client.SendAsync(req); var text=await res.Content.ReadAsStringAsync(); output.WriteLine($"Malformed JSON: {(int)res.StatusCode} {text}"); Assert.Equal(400,(int)res.StatusCode); Safe(JsonDocument.Parse(text).RootElement);
+            using var res=await Client.SendAsync(req); var text=await res.Content.ReadAsStringAsync(); Output.WriteLine($"Malformed JSON: {(int)res.StatusCode} {text}"); Assert.Equal(400,(int)res.StatusCode); Safe(JsonDocument.Parse(text).RootElement);
         }
         Assert.Equal(before,await Snapshot());
         await Reject(HttpMethod.Post,"/students",400,new{studentNumber="",fullName="Invalid"});
@@ -119,8 +119,8 @@ public sealed class EdgeCaseTests(ITestOutputHelper output) : Lab6Fixture(output
     {
         await using var c=new NpgsqlConnection(Connection); await c.OpenAsync();
         await using var cmd=new NpgsqlCommand("SELECT is_called FROM lab6_fault_marker",c);
-        Assert.Equal(true, (bool)(await cmd.ExecuteScalarAsync())!);
-        output.WriteLine("Fault marker reached: AFTER second INSERT; sequence increment survives rollback.");
+        Assert.True((bool)(await cmd.ExecuteScalarAsync())!);
+        Output.WriteLine("Fault marker reached: AFTER second INSERT; sequence increment survives rollback.");
     }
     private Task DropFault()=>Sql("DROP TRIGGER IF EXISTS lab6_fail ON \"Borrowings\"; DROP FUNCTION IF EXISTS lab6_fail(); DROP SEQUENCE IF EXISTS lab6_fault_marker;");
     [Fact] public async Task TC6_E04_PostgreSqlRollback()
@@ -168,15 +168,15 @@ public sealed class EdgeCaseTests(ITestOutputHelper output) : Lab6Fixture(output
     {
         var before=await Snapshot(); var handler=new Transport((_,_)=>Task.FromException<HttpResponseMessage>(new HttpRequestException("simulated unreachable")));
         using var http=DesktopHttp(handler); var client=new HttpEquipmentBorrowingClient(http); var result=await client.CheckoutAsync(Student(4),new[]{Equipment(2)},D,D.AddDays(2));
-        output.WriteLine($"Transport calls={handler.Calls}; HTTP response={handler.Status?.ToString()??"none"}; {result.Message}"); Assert.False(result.IsSuccess); Assert.Null(handler.Status); Assert.Equal(1,handler.Calls); Assert.Contains("No HTTP response",result.Message); Assert.Equal(before,await Snapshot());
+        Output.WriteLine($"Transport calls={handler.Calls}; HTTP response={handler.Status?.ToString()??"none"}; {result.Message}"); Assert.False(result.IsSuccess); Assert.Null(handler.Status); Assert.Equal(1,handler.Calls); Assert.Contains("No HTTP response",result.Message); Assert.Equal(before,await Snapshot());
     }
     [Fact] public async Task TC6_E07b_ReachableFailure()
     {
         var before=await Snapshot(); await InstallFault();
         try {
-            var handler=new Transport(async (req,ct)=>{var r=await Forward(req,ct); var text=await r.Content.ReadAsStringAsync(ct); output.WriteLine($"Received {(int)r.StatusCode}: {text}"); Safe(JsonDocument.Parse(text).RootElement); return r;});
+            var handler=new Transport(async (req,ct)=>{var r=await Forward(req,ct); var text=await r.Content.ReadAsStringAsync(ct); Output.WriteLine($"Received {(int)r.StatusCode}: {text}"); Safe(JsonDocument.Parse(text).RootElement); return r;});
             using var http=DesktopHttp(handler); var client=new HttpEquipmentBorrowingClient(http); var result=await client.CheckoutAsync(Student(4),new[]{Equipment(2),Equipment(6)},D,D.AddDays(2));
-            Assert.Equal(500,handler.Status); Assert.Equal(1,handler.Calls); Assert.Equal(OperationErrorKind.ServerError,result.ErrorKind); Assert.Contains("HTTP 500",result.Message); output.WriteLine(result.Message); await AssertFaultReached(); Assert.Equal(before,await Snapshot());
+            Assert.Equal(500,handler.Status); Assert.Equal(1,handler.Calls); Assert.Equal(OperationErrorKind.ServerError,result.ErrorKind); Assert.Contains("HTTP 500",result.Message); Output.WriteLine(result.Message); await AssertFaultReached(); Assert.Equal(before,await Snapshot());
         } finally { await DropFault(); }
     }
     [Fact] public async Task TC6_E07c_LostAcknowledgement()
@@ -184,7 +184,7 @@ public sealed class EdgeCaseTests(ITestOutputHelper output) : Lab6Fixture(output
         var before=await State(); int? serverStatus=null;
         var handler=new Transport(async (req,ct)=>{using var r=await Forward(req,ct); serverStatus=(int)r.StatusCode; throw new HttpRequestException("simulated lost acknowledgement after API response");});
         using var http=DesktopHttp(handler); var client=new HttpEquipmentBorrowingClient(http); var result=await client.CheckoutAsync(Student(4),new[]{Equipment(2),Equipment(6)},D,D.AddDays(2));
-        Assert.Equal(201,serverStatus); Assert.Null(handler.Status); Assert.Equal(1,handler.Calls); Assert.Equal(OperationErrorKind.OutcomeUnknown,result.ErrorKind); Assert.Contains("unknown",result.Message,StringComparison.OrdinalIgnoreCase); Assert.Contains("refresh",result.Message,StringComparison.OrdinalIgnoreCase); output.WriteLine($"Server={serverStatus}, client received no response, calls={handler.Calls}: {result.Message}");
+        Assert.Equal(201,serverStatus); Assert.Null(handler.Status); Assert.Equal(1,handler.Calls); Assert.Equal(OperationErrorKind.OutcomeUnknown,result.ErrorKind); Assert.Contains("unknown",result.Message,StringComparison.OrdinalIgnoreCase); Assert.Contains("refresh",result.Message,StringComparison.OrdinalIgnoreCase); Output.WriteLine($"Server={serverStatus}, client received no response, calls={handler.Calls}: {result.Message}");
         var after=await State(); var loans=Rows(after,"borrowings").Where(x=>Num(x,"StudentId")==Student(4)).ToArray(); Assert.Equal(2,loans.Length);
         Assert.Equal(new[]{Equipment(2),Equipment(6)}.Order().ToArray(),loans.Select(x=>Num(x,"EquipmentId")).Order().ToArray()); Assert.All(loans,x=>Assert.Equal(0,Num(x,"Status")));
         foreach(int e in new[]{2,6}) Assert.False(Flag(Row(after,"equipment","EquipmentId",Equipment(e)),"IsAvailable")); SameOther(before,after,"borrowings","BorrowingId",loans.Select(x=>Num(x,"BorrowingId")).ToArray()); SameOther(before,after,"equipment","EquipmentId",Equipment(2),Equipment(6)); SameOther(before,after,"students","StudentId"); Assert.Equal(1,handler.Calls);

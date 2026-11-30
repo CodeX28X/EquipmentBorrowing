@@ -15,6 +15,7 @@ namespace EquipmentBorrowing.Lab6.Tests;
 
 public abstract class Lab6Fixture(ITestOutputHelper output) : IAsyncLifetime
 {
+    protected ITestOutputHelper Output { get; } = output;
     protected const string Root = "/api/v1";
     protected static readonly DateOnly D = new(2026, 11, 10);
     protected HttpClient Client = null!;
@@ -47,7 +48,7 @@ public abstract class Lab6Fixture(ITestOutputHelper output) : IAsyncLifetime
             foreach (var x in await GetArray("/students")) S[x.GetProperty("studentNumber").GetString()!] = Id(x);
             foreach (var x in await GetArray("/equipment")) E[x.GetProperty("equipmentCode").GetString()!] = Id(x);
             Assert.Equal(4,S.Count); Assert.Equal(7,E.Count);
-            output.WriteLine("Fixed local D=2026-11-10; fixture reset in dedicated PostgreSQL.");
+            Output.WriteLine("Fixed local D=2026-11-10; fixture reset in dedicated PostgreSQL.");
         }
         catch { await DisposeAsync(); throw; }
     }
@@ -93,13 +94,13 @@ public abstract class Lab6Fixture(ITestOutputHelper output) : IAsyncLifetime
         'equipment',(SELECT coalesce(json_agg(e ORDER BY "EquipmentId"),'[]') FROM "Equipment" e),
         'borrowings',(SELECT coalesce(json_agg(b ORDER BY "BorrowingId"),'[]') FROM "Borrowings" b))::text
         """,c);
-        var result=(string)(await cmd.ExecuteScalarAsync())!; output.WriteLine("Fresh PostgreSQL: "+result); return result;
+        var result=(string)(await cmd.ExecuteScalarAsync())!; Output.WriteLine("Fresh PostgreSQL: "+result); return result;
     }
     protected async Task<JsonElement> Send(HttpMethod method,string path,int status,object? body=null)
     {
         using var req=new HttpRequestMessage(method,Root+path); if(body!=null) req.Content=JsonContent.Create(body);
         using var res=await Client.SendAsync(req); var text=await res.Content.ReadAsStringAsync();
-        output.WriteLine($"{method} {path}: {(int)res.StatusCode} {text}"); Assert.Equal(status,(int)res.StatusCode);
+        Output.WriteLine($"{method} {path}: {(int)res.StatusCode} {text}"); Assert.Equal(status,(int)res.StatusCode);
         var json=JsonDocument.Parse(text).RootElement.Clone();
         if(status==201 && path!="/checkout-requests") { Assert.NotNull(res.Headers.Location); using var follow=await Client.GetAsync(res.Headers.Location); Assert.Equal(200,(int)follow.StatusCode); var retrieved=JsonDocument.Parse(await follow.Content.ReadAsStringAsync()).RootElement; Assert.Equal(Id(json),Id(retrieved)); }
         if(status>=400) { Assert.False(string.IsNullOrWhiteSpace(Str(json,"code"))); Assert.False(string.IsNullOrWhiteSpace(Str(json,"message"))); }
@@ -115,7 +116,7 @@ public abstract class Lab6Fixture(ITestOutputHelper output) : IAsyncLifetime
     protected object Borrow(int s,int e)=>new {studentId=Student(s),equipmentId=Equipment(e),expectedReturnDate=D.AddDays(2)};
     protected object Checkout(int s,params int[] e)=>new {studentId=Student(s),equipmentIds=e.Select(Equipment).ToArray(),expectedReturnDate=D.AddDays(2)};
     protected async Task<JsonElement> State() => JsonDocument.Parse(await Snapshot()).RootElement.Clone();
-    protected static JsonElement Row(JsonElement state,string table,string key,int id)=>Assert.Single(state.GetProperty(table).EnumerateArray().Where(x=>Num(x,key)==id));
+    protected static JsonElement Row(JsonElement state,string table,string key,int id)=>Assert.Single(state.GetProperty(table).EnumerateArray(), x=>Num(x,key)==id);
     protected void AssertLoan(JsonElement j,int s,int e,string status="Active") { Assert.Equal(Student(s),Num(j,"studentId")); Assert.Equal(Equipment(e),Num(j,"equipmentId")); Assert.Equal(status,Str(j,"status")); Assert.True(Id(j)>0); }
     protected void AssertPersisted(JsonElement state,JsonElement j,bool available) { var b=Row(state,"borrowings","BorrowingId",Id(j)); Assert.Equal(Num(j,"studentId"),Num(b,"StudentId")); Assert.Equal(Num(j,"equipmentId"),Num(b,"EquipmentId")); Assert.Equal(Str(j,"borrowedDate"),Str(b,"BorrowedAt")); Assert.Equal(Str(j,"expectedReturnDate"),Str(b,"ExpectedReturnDate")); Assert.Equal(Str(j,"returnedDate"),Str(b,"ActualReturnDate")); Assert.Equal(Str(j,"status")=="Active"?0:1,Num(b,"Status")); Assert.Equal(available,Flag(Row(state,"equipment","EquipmentId",Num(j,"equipmentId")),"IsAvailable")); }
 }

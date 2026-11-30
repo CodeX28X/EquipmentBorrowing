@@ -1,0 +1,7 @@
+# Manual acceptance — November 30, 2026
+
+MA6-02 Passed: API independently reachable; baseline 4 students, 7 equipment, 3 active, 1 returned. ST-500 added from desktop before external ST-900 POST (201, Location /api/v1/students/6); desktop refresh displayed ST-900; independent PostgreSQL returned one eligible record. OpenAPI parsed equality exit 0, 16 methods/routes. Desktop diff empty, direct project reference Application only; source scan no DbContext/Npgsql/UseNpgsql/DatabaseConnection matches.
+
+MA6-01 Failed overall for loading-feedback criterion; core behavior passed. Stop real API, refresh and navigate, attempt ST-901 registration; understandable no-response and unknown outcome warnings, immediate retry blocked (operator confirmed), restart API without restarting desktop; refresh succeeds. SQL count ST-901 = 0. Controlled delay: acceptance PostgreSQL BEGIN; LOCK TABLE "Equipment" IN ACCESS EXCLUSIVE MODE; trigger desktop Refresh; observe disabled controls, move window and navigate, COMMIT in same query session; records load and controls re-enable. Operator confirmed all seven interactions. Screenshot 14 retains previous error text, not explicit loading. No writes in lock SQL. No full database diff captured for manual outage.
+
+E08: create borrowing 5 ST-900/EQ-002 on Nov 30 due Dec 2; SQL active/unavailable. Stop/start API; HTTP all fields equal. Return; desktop history shows Returned Nov 30. Stop/start again; HTTP returned and available; SQL status 1, availability true, same ID. See EvidenceIndex.md.

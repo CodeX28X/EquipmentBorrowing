@@ -5,12 +5,12 @@ namespace EquipmentBorrowing.Lab6.Tests;
 public sealed class FunctionalTests(ITestOutputHelper output) : Lab6Fixture(output)
 {
     private static int[] Ids(IEnumerable<JsonElement> rows)=>rows.Select(Id).Order().ToArray();
-    private async Task<JsonElement> Loan(int e)=>Assert.Single((await GetArray("/borrowings")).Where(b=>Num(b,"equipmentId")==Equipment(e)));
+    private async Task<JsonElement> Loan(int e)=>Assert.Single(await GetArray("/borrowings"), b=>Num(b,"equipmentId")==Equipment(e));
     [Fact] public async Task TC6_U01_Catalog()
     {
         var before=await Snapshot(); var list=await GetArray("/equipment"); Assert.Equal(E.Values.Order().ToArray(),Ids(list));
         string[] names=["Camera","Laptop","Projector","Tablet","Microphone","Tripod","Speaker"];
-        for(int i=1;i<=7;i++) { var r=Assert.Single(list.Where(x=>Id(x)==Equipment(i))); Assert.Equal(names[i-1],Str(r,"name")); Assert.Equal($"EQ-{i:000}",Str(r,"equipmentCode")); Assert.Equal(i is 2 or 3 or 6 or 7,Flag(r,"isAvailable")); }
+        for(int i=1;i<=7;i++) { var r=Assert.Single(list, x=>Id(x)==Equipment(i)); Assert.Equal(names[i-1],Str(r,"name")); Assert.Equal($"EQ-{i:000}",Str(r,"equipmentCode")); Assert.Equal(i is 2 or 3 or 6 or 7,Flag(r,"isAvailable")); }
         Assert.Equal(before,await Snapshot()); await Sql("TRUNCATE \"Borrowings\",\"Equipment\""); before=await Snapshot(); Assert.Empty(await GetArray("/equipment")); Assert.Equal(before,await Snapshot());
     }
     [Fact] public async Task TC6_U02_Available()
@@ -26,7 +26,7 @@ public sealed class FunctionalTests(ITestOutputHelper output) : Lab6Fixture(outp
     [Fact] public async Task TC6_U04_ActiveBorrowings()
     {
         var before=await Snapshot(); var all=await GetArray("/borrowings"); var active=await GetArray("/borrowings?status=Active"); Assert.Equal(Ids(all.Where(x=>Str(x,"status")=="Active")),Ids(active)); Assert.Equal(3,active.Length);
-        foreach(var (s,e) in new[]{(1,1),(3,4),(3,5)}) { var j=Assert.Single(active.Where(x=>Num(x,"equipmentId")==Equipment(e))); AssertLoan(j,s,e); Assert.Equal(s==1?"Ada Cruz":"Cara Lim",Str(j,"studentName")); Assert.Equal(e==1?"Camera":e==4?"Tablet":"Microphone",Str(j,"equipmentName")); }
+        foreach(var (s,e) in new[]{(1,1),(3,4),(3,5)}) { var j=Assert.Single(active, x=>Num(x,"equipmentId")==Equipment(e)); AssertLoan(j,s,e); Assert.Equal(s==1?"Ada Cruz":"Cara Lim",Str(j,"studentName")); Assert.Equal(e==1?"Camera":e==4?"Tablet":"Microphone",Str(j,"equipmentName")); }
         Assert.DoesNotContain(active,x=>Num(x,"equipmentId")==Equipment(3)); Assert.Equal(before,await Snapshot());
     }
     [Fact] public async Task TC6_U05_ReturnHistory()
@@ -37,11 +37,11 @@ public sealed class FunctionalTests(ITestOutputHelper output) : Lab6Fixture(outp
     [Fact] public async Task TC6_U06_AtomicCheckout()
     {
         var before=await State(); var list=(await Send(HttpMethod.Post,"/checkout-requests",201,Checkout(4,2,6))).GetProperty("borrowings").EnumerateArray().ToArray(); Assert.Equal(2,list.Length); Assert.Equal(2,Ids(list).Distinct().Count()); var after=await State();
-        foreach(int e in new[]{2,6}) { var j=Assert.Single(list.Where(x=>Num(x,"equipmentId")==Equipment(e))); AssertLoan(j,4,e); Assert.Equal("2026-11-10",Str(j,"borrowedDate")); Assert.Equal("2026-11-12",Str(j,"expectedReturnDate")); Assert.Null(Str(j,"returnedDate")); AssertPersisted(after,j,false); } AssertMutation(before,after,[Equipment(2),Equipment(6)],Ids(list));
+        foreach(int e in new[]{2,6}) { var j=Assert.Single(list, x=>Num(x,"equipmentId")==Equipment(e)); AssertLoan(j,4,e); Assert.Equal("2026-11-10",Str(j,"borrowedDate")); Assert.Equal("2026-11-12",Str(j,"expectedReturnDate")); Assert.Null(Str(j,"returnedDate")); AssertPersisted(after,j,false); } AssertMutation(before,after,[Equipment(2),Equipment(6)],Ids(list));
     }
     [Fact] public async Task TC6_U07_StudentHistory()
     {
-        var before=await Snapshot(); var rows=await GetArray($"/students/{Student(1)}/borrowings"); Assert.Equal(2,rows.Length); var a=Assert.Single(rows.Where(x=>Num(x,"equipmentId")==Equipment(1))); var r=Assert.Single(rows.Where(x=>Num(x,"equipmentId")==Equipment(3))); AssertLoan(a,1,1); AssertLoan(r,1,3,"Returned"); Assert.Equal("2026-11-01",Str(a,"borrowedDate")); Assert.Equal("2026-11-09",Str(a,"expectedReturnDate")); Assert.Null(Str(a,"returnedDate")); Assert.Equal("2026-11-02",Str(r,"borrowedDate")); Assert.Equal("2026-11-12",Str(r,"expectedReturnDate")); Assert.Equal("2026-11-08",Str(r,"returnedDate")); Assert.Equal("Camera",Str(a,"equipmentName")); Assert.Equal("Projector",Str(r,"equipmentName")); Assert.Empty(await GetArray($"/students/{Student(4)}/borrowings")); await Send(HttpMethod.Get,"/students/2147483647/borrowings",404); Assert.Equal(before,await Snapshot());
+        var before=await Snapshot(); var rows=await GetArray($"/students/{Student(1)}/borrowings"); Assert.Equal(2,rows.Length); var a=Assert.Single(rows, x=>Num(x,"equipmentId")==Equipment(1)); var r=Assert.Single(rows, x=>Num(x,"equipmentId")==Equipment(3)); AssertLoan(a,1,1); AssertLoan(r,1,3,"Returned"); Assert.Equal("2026-11-01",Str(a,"borrowedDate")); Assert.Equal("2026-11-09",Str(a,"expectedReturnDate")); Assert.Null(Str(a,"returnedDate")); Assert.Equal("2026-11-02",Str(r,"borrowedDate")); Assert.Equal("2026-11-12",Str(r,"expectedReturnDate")); Assert.Equal("2026-11-08",Str(r,"returnedDate")); Assert.Equal("Camera",Str(a,"equipmentName")); Assert.Equal("Projector",Str(r,"equipmentName")); Assert.Empty(await GetArray($"/students/{Student(4)}/borrowings")); await Send(HttpMethod.Get,"/students/2147483647/borrowings",404); Assert.Equal(before,await Snapshot());
     }
     [Fact] public async Task TC6_U08_EquipmentHistory()
     {
@@ -61,7 +61,7 @@ public sealed class FunctionalTests(ITestOutputHelper output) : Lab6Fixture(outp
     }
     [Fact] public async Task TC6_U13_UpdateStudent()
     {
-        var before=await State(); int id=Student(1); Assert.Equal(id,Id(Assert.Single(await GetArray("/students?search=ST-100")))); Assert.Empty(await GetArray("/students?search=NO-MATCH")); Assert.Equal(id,Id(await Send(HttpMethod.Get,$"/students/{id}",200))); var j=await Send(HttpMethod.Put,$"/students/{id}",200,new{studentNumber="ST-100",fullName="Ada Updated",contact="new@example.invalid"}); Assert.Equal(id,Id(j)); Assert.Equal("Ada Updated",Str(j,"fullName")); Assert.Equal("new@example.invalid",Str(j,"contact")); var hist=await GetArray($"/students/{id}/borrowings"); Assert.Equal(2,hist.Length); AssertLoan(Assert.Single(hist.Where(x=>Str(x,"status")=="Active")),1,1); AssertLoan(Assert.Single(hist.Where(x=>Str(x,"status")=="Returned")),1,3,"Returned"); var after=await State(); var r=Row(after,"students","StudentId",id); Assert.Equal("Ada Updated",Str(r,"StudentName")); Assert.Equal("new@example.invalid",Str(r,"ContactInformation")); AssertUnchangedExcept(before,after,"students","StudentId",[id]); Assert.Equal(4,after.GetProperty("students").GetArrayLength());
+        var before=await State(); int id=Student(1); Assert.Equal(id,Id(Assert.Single(await GetArray("/students?search=ST-100")))); Assert.Empty(await GetArray("/students?search=NO-MATCH")); Assert.Equal(id,Id(await Send(HttpMethod.Get,$"/students/{id}",200))); var j=await Send(HttpMethod.Put,$"/students/{id}",200,new{studentNumber="ST-100",fullName="Ada Updated",contact="new@example.invalid"}); Assert.Equal(id,Id(j)); Assert.Equal("Ada Updated",Str(j,"fullName")); Assert.Equal("new@example.invalid",Str(j,"contact")); var hist=await GetArray($"/students/{id}/borrowings"); Assert.Equal(2,hist.Length); AssertLoan(Assert.Single(hist, x=>Str(x,"status")=="Active"),1,1); AssertLoan(Assert.Single(hist, x=>Str(x,"status")=="Returned"),1,3,"Returned"); var after=await State(); var r=Row(after,"students","StudentId",id); Assert.Equal("Ada Updated",Str(r,"StudentName")); Assert.Equal("new@example.invalid",Str(r,"ContactInformation")); AssertUnchangedExcept(before,after,"students","StudentId",[id]); Assert.Equal(4,after.GetProperty("students").GetArrayLength());
     }
     [Fact] public async Task TC6_U14_Eligibility()
     {

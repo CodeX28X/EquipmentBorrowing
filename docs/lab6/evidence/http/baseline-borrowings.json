@@ -1,0 +1,57 @@
+{
+    "value":  [
+                  {
+                      "id":  1,
+                      "studentId":  1,
+                      "equipmentId":  1,
+                      "borrowedDate":  "2026-11-21",
+                      "expectedReturnDate":  "2026-11-29",
+                      "returnedDate":  null,
+                      "status":  "Active",
+                      "studentNumber":  "ST-100",
+                      "studentName":  "Ada Cruz",
+                      "equipmentCode":  "EQ-001",
+                      "equipmentName":  "Camera"
+                  },
+                  {
+                      "id":  2,
+                      "studentId":  1,
+                      "equipmentId":  3,
+                      "borrowedDate":  "2026-11-22",
+                      "expectedReturnDate":  "2026-12-02",
+                      "returnedDate":  "2026-11-28",
+                      "status":  "Returned",
+                      "studentNumber":  "ST-100",
+                      "studentName":  "Ada Cruz",
+                      "equipmentCode":  "EQ-003",
+                      "equipmentName":  "Projector"
+                  },
+                  {
+                      "id":  3,
+                      "studentId":  3,
+                      "equipmentId":  4,
+                      "borrowedDate":  "2026-11-23",
+                      "expectedReturnDate":  "2026-12-02",
+                      "returnedDate":  null,
+                      "status":  "Active",
+                      "studentNumber":  "ST-300",
+                      "studentName":  "Cara Lim",
+                      "equipmentCode":  "EQ-004",
+                      "equipmentName":  "Tablet"
+                  },
+                  {
+                      "id":  4,
+                      "studentId":  3,
+                      "equipmentId":  5,
+                      "borrowedDate":  "2026-11-23",
+                      "expectedReturnDate":  "2026-12-02",
+                      "returnedDate":  null,
+                      "status":  "Active",
+                      "studentNumber":  "ST-300",
+                      "studentName":  "Cara Lim",
+                      "equipmentCode":  "EQ-005",
+                      "equipmentName":  "Microphone"
+                  }
+              ],
+    "Count":  4
+}
